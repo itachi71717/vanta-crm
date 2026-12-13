@@ -180,7 +180,7 @@ class WhatsAppWebProvider implements WhatsAppProvider {
 
     try {
       const jid = to.includes('@') ? to : `${to}@s.whatsapp.net`;
-      const { axios } = await import('axios');
+      const axios = (await import('axios')).default;
       const response = await axios.get(mediaUrl, { responseType: 'arraybuffer' });
       const buffer = Buffer.from(response.data);
 
