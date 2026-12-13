@@ -25,12 +25,22 @@ export default function ForgotPasswordPage() {
   const [supabase, setSupabase] = useState<any>(null);
 
   useEffect(() => {
-    setSupabase(createClient());
+    try {
+      setSupabase(createClient());
+    } catch (err) {
+      setError("Supabase not configured. Please add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to environment variables.");
+    }
   }, []);
 
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    if (!supabase) {
+      setError("Supabase not configured. Please add environment variables.");
+      return;
+    }
+
     setLoading(true);
 
     // The emailed link returns to /auth/callback, which exchanges it

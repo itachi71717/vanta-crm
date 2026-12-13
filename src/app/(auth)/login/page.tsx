@@ -54,13 +54,23 @@ function LoginPageInner() {
   const [supabase, setSupabase] = useState<any>(null);
 
   useEffect(() => {
-    setSupabase(createClient());
+    try {
+      setSupabase(createClient());
+    } catch (err) {
+      setError("Supabase not configured. Please add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to environment variables.");
+    }
   }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setLoading(true);
+
+    if (!supabase) {
+      setError("Supabase not configured. Please add environment variables.");
+      setLoading(false);
+      return;
+    }
 
     const { error } = await supabase.auth.signInWithPassword({
       email,

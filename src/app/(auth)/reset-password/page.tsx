@@ -44,7 +44,11 @@ export default function ResetPasswordPage() {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    setSupabase(createClient());
+    try {
+      setSupabase(createClient());
+    } catch (err) {
+      setStatus("expired");
+    }
   }, []);
 
   useEffect(() => {
