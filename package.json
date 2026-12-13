@@ -1,8 +1,8 @@
 {
-  "name": "wacrm",
-  "version": "0.8.0",
+  "name": "vanta-crm",
+  "version": "1.0.0",
   "private": true,
-  "description": "Self-hostable CRM template for WhatsApp built on Next.js and Supabase — shared inbox, contacts, sales pipelines, broadcasts, and no-code automations.",
+  "description": "Vanta CRM — Professional WhatsApp Business platform with shared inbox, contacts, pipelines, automations, and AI assistant.",
   "license": "MIT",
   "author": "Arnas Donauskas",
   "homepage": "https://github.com/ArnasDon/wacrm",
