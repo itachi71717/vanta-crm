@@ -68,16 +68,8 @@ const APP_LOCALE = ["en", "pt", "es", "ko"].includes(process.env.NEXT_PUBLIC_APP
   : "en";
 
 const nextConfig: NextConfig = {
-  turbopack: {
-    resolveAlias: {
-      "@app-messages": `./messages/${APP_LOCALE}.json`,
-    },
-  },
-  // Note: removed output: "standalone" for Vercel compatibility
-  experimental: {
-    turbopackPluginRuntimeStrategy: "workerThreads",
-    cpus: 4,
-  },
+  // Simplified config for Vercel deployment
+  // Note: removed turbopack and experimental config for Vercel compatibility
   // Stop `next dev` from overwriting the repo's hand-written AGENTS.md.
   agentRules: false,
 
