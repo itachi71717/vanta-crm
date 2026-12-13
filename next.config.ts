@@ -73,10 +73,7 @@ const nextConfig: NextConfig = {
       "@app-messages": `./messages/${APP_LOCALE}.json`,
     },
   },
-  // Emit a self-contained server bundle (.next/standalone) so the
-  // Docker image can run without node_modules or the Next CLI.
-  // Harmless outside Docker: `next start` keeps working as before.
-  output: "standalone",
+  // Note: removed output: "standalone" for Vercel compatibility
   experimental: {
     turbopackPluginRuntimeStrategy: "workerThreads",
     cpus: 4,
