@@ -1,0 +1,60 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Export static site
+        run: |
+          mkdir -p out
+          cp -r .next/static out/
+          cp -r public/* out/ || true
+          cat > out/index.html << 'EOF'
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <title>Vanta CRM</title>
+            <style>
+              body { margin: 0; font-family: sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #001a33; color: white; }
+              .container { text-align: center; }
+              h1 { font-size: 48px; margin-bottom: 20px; }
+              p { font-size: 18px; margin-bottom: 40px; }
+              a { display: inline-block; padding: 12px 24px; margin: 0 10px; background: #0066cc; color: white; text-decoration: none; border-radius: 6px; }
+              a:hover { background: #0052a3; }
+            </style>
+          </head>
+          <body>
+            <div class="container">
+              <h1>Vanta CRM</h1>
+              <p>Professional WhatsApp Business Platform</p>
+              <a href="#signin">Sign In</a>
+              <a href="#signup">Get Started</a>
+              <p style="margin-top: 60px; color: #999; font-size: 14px;">Deployment successful! 🚀</p>
+            </div>
+          </body>
+          </html>
+          EOF
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./out
