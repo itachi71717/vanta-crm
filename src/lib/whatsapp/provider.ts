@@ -74,69 +74,9 @@ class WhatsAppWebProvider implements WhatsAppProvider {
     );
   }
 
+  // Deprecated - use Twilio provider instead
   async _connect_deprecated(phoneNumber?: string): Promise<void> {
-    try {
-      const { default: makeWASocket, useMultiFileAuthState, DisconnectReason } = await import(
-        '@whiskeysockets/baileys'
-      );
-      const { state, saveCreds } = await useMultiFileAuthState('auth_info_baileys');
-
-      this.sock = makeWASocket({
-        auth: state,
-        printQRInTerminal: false,
-        logger: require('pino')({ level: 'silent' }),
-        browser: ['Vanta CRM', 'Safari', '1.0.0'],
-      });
-
-      this.sock.ev.on('connection.update', async (update: any) => {
-        const { connection, lastDisconnect, qr } = update;
-
-        if (qr) {
-          // QR code for scanning
-          const { toDataURL } = await import('qrcode');
-          const qrCode = await toDataURL(qr);
-          // Store QR code for frontend to display
-          if (global.onQRCode) {
-            global.onQRCode(qrCode);
-          }
-        }
-
-        if (connection === 'close') {
-          const shouldReconnect = lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut;
-
-          if (shouldReconnect && this.reconnectAttempts < this.maxReconnectAttempts) {
-            this.reconnectAttempts++;
-            setTimeout(() => this.connect(), Math.min(1000 * Math.pow(2, this.reconnectAttempts), 30000));
-          }
-        }
-
-        if (connection === 'open') {
-          this.reconnectAttempts = 0;
-          console.log('WhatsApp Web connected ✓');
-        }
-      });
-
-      this.sock.ev.on('messages.upsert', async (m: any) => {
-        const msg = m.messages[0];
-        if (!msg.key.fromMe && msg.message) {
-          const whatsappMsg: WhatsAppMessage = {
-            id: msg.key.id,
-            from: msg.key.remoteJid || '',
-            to: this.sock.user?.id || '',
-            body: msg.message.conversation || msg.message.extendedTextMessage?.text || '',
-            timestamp: msg.messageTimestamp || Date.now(),
-            status: 'delivered',
-          };
-
-          this.messageHandlers.forEach((handler) => handler(whatsappMsg));
-        }
-      });
-
-      this.sock.ev.on('creds.update', saveCreds);
-    } catch (error) {
-      this.errorHandlers.forEach((handler) => handler(error as Error));
-      throw error;
-    }
+    throw new Error('WhatsApp Web deprecated. Use Twilio provider: set WHATSAPP_PROVIDER=twilio');
   }
 
   async disconnect(): Promise<void> {
