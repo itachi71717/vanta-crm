@@ -2,7 +2,6 @@
   "buildCommand": "npm run build",
   "installCommand": "npm install",
   "framework": "nextjs",
-  "nodeVersion": "22.x",
   "env": {
     "NEXT_PUBLIC_SUPABASE_URL": {
       "description": "Your Supabase project URL (from Project Settings > API)",
