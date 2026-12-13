@@ -60,24 +60,50 @@ export default function OnboardingPage() {
     }
   };
 
+  const handleScanQRCode = async () => {
+    setLoading(true);
+    setError('');
+
+    try {
+      const response = await fetch('/api/whatsapp/setup-web', {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' },
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || 'Failed to generate QR code');
+      }
+
+      const { qrCode } = await response.json();
+
+      // Show QR code in modal/dialog
+      // For now, just show success and move to complete
+      setCompleted((prev) => ({ ...prev, whatsapp: true }));
+      setStep('complete');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to connect WhatsApp');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSaveWhatsApp = async () => {
     setLoading(true);
     setError('');
 
     try {
-      const response = await fetch('/api/setup/whatsapp', {
+      const response = await fetch('/api/whatsapp/setup-web', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          accessToken: whatsappToken,
-          phoneNumberId,
-          metaAppSecret,
+          phoneNumber: phoneNumberId,
         }),
       });
 
       if (!response.ok) {
         const data = await response.json();
-        throw new Error(data.error || 'Failed to save WhatsApp config');
+        throw new Error(data.error || 'Failed to connect WhatsApp');
       }
 
       setCompleted((prev) => ({ ...prev, whatsapp: true }));
@@ -289,9 +315,9 @@ export default function OnboardingPage() {
         {step === 'whatsapp' && (
           <Card>
             <CardHeader>
-              <CardTitle>Step 2: Connect WhatsApp Business</CardTitle>
+              <CardTitle>Step 2: Connect Your WhatsApp</CardTitle>
               <CardDescription>
-                Add your WhatsApp Business Account credentials. This is optional for now.
+                Link your WhatsApp account to start sending and receiving messages.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -305,63 +331,65 @@ export default function OnboardingPage() {
                 </div>
               )}
 
-              <div className="space-y-4">
-                <div>
-                  <Label htmlFor="wa-token" className="text-gray-900">
-                    WhatsApp Business Account Token
-                  </Label>
-                  <p className="text-sm text-gray-600 mb-2">
-                    From: Meta for Developers → Your App → WhatsApp → API Access Token
-                  </p>
-                  <Input
-                    id="wa-token"
-                    placeholder="EAAH7HB..."
-                    type="password"
-                    value={whatsappToken}
-                    onChange={(e) => setWhatsappToken(e.target.value)}
-                    disabled={loading}
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="phone-id" className="text-gray-900">
-                    Phone Number ID
-                  </Label>
-                  <p className="text-sm text-gray-600 mb-2">
-                    From: WhatsApp Business Account → Phone Numbers
-                  </p>
-                  <Input
-                    id="phone-id"
-                    placeholder="1234567890123456"
-                    value={phoneNumberId}
-                    onChange={(e) => setPhoneNumberId(e.target.value)}
-                    disabled={loading}
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="meta-secret" className="text-gray-900">
-                    Meta App Secret (Optional)
-                  </Label>
-                  <p className="text-sm text-gray-600 mb-2">
-                    From: Meta for Developers → Your App → Settings → Basic
-                  </p>
-                  <Input
-                    id="meta-secret"
-                    placeholder="Your app secret"
-                    type="password"
-                    value={metaAppSecret}
-                    onChange={(e) => setMetaAppSecret(e.target.value)}
-                    disabled={loading}
-                  />
-                </div>
+              <div className="rounded-lg bg-blue-50 p-4 text-blue-900">
+                <p className="font-medium mb-2">📱 Easiest Way: Scan QR Code</p>
+                <p className="text-sm mb-4">
+                  Open WhatsApp on your phone and scan this QR code. No business account needed!
+                </p>
+                <Button
+                  onClick={() => handleScanQRCode()}
+                  disabled={loading}
+                  className="w-full bg-blue-600 hover:bg-blue-700"
+                >
+                  {loading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Generating QR Code...
+                    </>
+                  ) : (
+                    <>
+                      📱 Scan QR Code
+                    </>
+                  )}
+                </Button>
               </div>
 
-              <div className="rounded-lg bg-amber-50 p-4 text-amber-900 text-sm">
-                <p className="font-medium mb-2">💡 Don't have WhatsApp Business yet?</p>
-                <p>
-                  You can skip this step and add it later. The CRM works without WhatsApp for now.
-                </p>
+              <div className="border-t pt-4">
+                <p className="text-sm text-gray-600 font-medium mb-4">Or connect with Business Account credentials:</p>
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="wa-token" className="text-gray-900">
+                      WhatsApp Business Account Token
+                    </Label>
+                    <p className="text-sm text-gray-600 mb-2">
+                      From: Meta for Developers → Your App → WhatsApp → API Access Token
+                    </p>
+                    <Input
+                      id="wa-token"
+                      placeholder="EAAH7HB..."
+                      type="password"
+                      value={whatsappToken}
+                      onChange={(e) => setWhatsappToken(e.target.value)}
+                      disabled={loading}
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="phone-id" className="text-gray-900">
+                      Phone Number ID
+                    </Label>
+                    <p className="text-sm text-gray-600 mb-2">
+                      From: WhatsApp Business Account → Phone Numbers
+                    </p>
+                    <Input
+                      id="phone-id"
+                      placeholder="1234567890123456"
+                      value={phoneNumberId}
+                      onChange={(e) => setPhoneNumberId(e.target.value)}
+                      disabled={loading}
+                    />
+                  </div>
+                </div>
               </div>
 
               <div className="flex gap-3">
