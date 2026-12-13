@@ -236,32 +236,131 @@ class MetaAPIProvider implements WhatsAppProvider {
 }
 
 class TwilioProvider implements WhatsAppProvider {
-  async connect(): Promise<void> {
-    throw new Error('Twilio provider not yet implemented');
+  private client: any = null;
+  private phoneNumber: string = '';
+  private messageHandlers: ((msg: WhatsAppMessage) => void)[] = [];
+  private statusHandlers: ((id: string, status: string) => void)[] = [];
+  private errorHandlers: ((error: Error) => void)[] = [];
+
+  async connect(phoneNumber?: string): Promise<void> {
+    try {
+      const twilio = await import('twilio');
+
+      const accountSid = process.env.TWILIO_ACCOUNT_SID;
+      const authToken = process.env.TWILIO_AUTH_TOKEN;
+      const whatsappPhoneNumber = phoneNumber || process.env.TWILIO_WHATSAPP_NUMBER;
+
+      if (!accountSid || !authToken || !whatsappPhoneNumber) {
+        throw new Error(
+          'Missing Twilio credentials. Set TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_WHATSAPP_NUMBER'
+        );
+      }
+
+      this.client = twilio.default(accountSid, authToken);
+      this.phoneNumber = whatsappPhoneNumber;
+
+      // Test connection
+      const account = await this.client.api.accounts.list({ limit: 1 });
+      if (!account.length) {
+        throw new Error('Failed to authenticate with Twilio');
+      }
+
+      console.log('Twilio WhatsApp connected ✓');
+    } catch (error) {
+      this.errorHandlers.forEach((handler) => handler(error as Error));
+      throw error;
+    }
   }
 
-  async disconnect(): Promise<void> {}
+  async disconnect(): Promise<void> {
+    this.client = null;
+  }
 
   isConnected(): boolean {
-    return false;
+    return this.client ? true : false;
   }
 
-  async sendMessage(): Promise<string> {
-    throw new Error('Not implemented');
+  async sendMessage(to: string, body: string): Promise<string> {
+    if (!this.client) throw new Error('Twilio not connected');
+
+    try {
+      const message = await this.client.messages.create({
+        from: `whatsapp:${this.phoneNumber}`,
+        to: `whatsapp:${to}`,
+        body,
+      });
+
+      this.statusHandlers.forEach((handler) => handler(message.sid, 'sent'));
+      return message.sid;
+    } catch (error) {
+      this.errorHandlers.forEach((handler) => handler(error as Error));
+      throw error;
+    }
   }
 
-  async sendMedia(): Promise<string> {
-    throw new Error('Not implemented');
+  async sendMedia(to: string, mediaUrl: string, caption?: string): Promise<string> {
+    if (!this.client) throw new Error('Twilio not connected');
+
+    try {
+      const message = await this.client.messages.create({
+        from: `whatsapp:${this.phoneNumber}`,
+        to: `whatsapp:${to}`,
+        mediaUrl: mediaUrl,
+        body: caption || '',
+      });
+
+      this.statusHandlers.forEach((handler) => handler(message.sid, 'sent'));
+      return message.sid;
+    } catch (error) {
+      this.errorHandlers.forEach((handler) => handler(error as Error));
+      throw error;
+    }
   }
 
-  onMessage(): void {}
+  onMessage(callback: (message: WhatsAppMessage) => void): void {
+    this.messageHandlers.push(callback);
+  }
 
-  onStatusUpdate(): void {}
+  onStatusUpdate(callback: (id: string, status: string) => void): void {
+    this.statusHandlers.push(callback);
+  }
 
-  onError(): void {}
+  onError(callback: (error: Error) => void): void {
+    this.errorHandlers.push(callback);
+  }
 
   async healthCheck(): Promise<boolean> {
-    return false;
+    if (!this.client) return false;
+
+    try {
+      const account = await this.client.api.accounts.list({ limit: 1 });
+      return account.length > 0;
+    } catch {
+      return false;
+    }
+  }
+
+  async handleWebhook(data: Record<string, any>): Promise<void> {
+    try {
+      const incomingMessage = data.Body;
+      const from = data.From?.replace('whatsapp:', '');
+      const to = data.To?.replace('whatsapp:', '');
+
+      if (incomingMessage && from && to) {
+        const whatsappMsg: WhatsAppMessage = {
+          id: data.MessageSid,
+          from,
+          to,
+          body: incomingMessage,
+          timestamp: Date.now(),
+          status: 'delivered',
+        };
+
+        this.messageHandlers.forEach((handler) => handler(whatsappMsg));
+      }
+    } catch (error) {
+      this.errorHandlers.forEach((handler) => handler(error as Error));
+    }
   }
 }
 
