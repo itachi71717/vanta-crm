@@ -1,31 +1,5 @@
 {
   "buildCommand": "npm run build",
   "installCommand": "npm install",
-  "framework": "nextjs",
-  "env": {
-    "NEXT_PUBLIC_SUPABASE_URL": {
-      "description": "Your Supabase project URL (from Project Settings > API)",
-      "required": true
-    },
-    "NEXT_PUBLIC_SUPABASE_ANON_KEY": {
-      "description": "Your Supabase anonymous key (from Project Settings > API)",
-      "required": true
-    },
-    "SUPABASE_SERVICE_ROLE_KEY": {
-      "description": "Your Supabase service role key (from Project Settings > API)",
-      "required": true
-    },
-    "ENCRYPTION_KEY": {
-      "description": "64-character hex encryption key (generate with: node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\")",
-      "required": true
-    },
-    "META_APP_SECRET": {
-      "description": "Your Meta App Secret (from Meta for Developers > App Settings > Basic)",
-      "required": true
-    },
-    "NEXT_PUBLIC_SITE_URL": {
-      "description": "Your app's public URL (e.g., https://crm.example.com)",
-      "required": false
-    }
-  }
+  "framework": "nextjs"
 }
