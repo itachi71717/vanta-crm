@@ -67,6 +67,14 @@ class WhatsAppWebProvider implements WhatsAppProvider {
   private maxReconnectAttempts = 10;
 
   async connect(phoneNumber?: string): Promise<void> {
+    // WhatsApp Web provider is available but requires optional dependencies
+    // Use Twilio provider instead for production (WHATSAPP_PROVIDER=twilio)
+    throw new Error(
+      'WhatsApp Web provider requires optional dependencies. Use Twilio provider instead: set WHATSAPP_PROVIDER=twilio'
+    );
+  }
+
+  async _connect_deprecated(phoneNumber?: string): Promise<void> {
     try {
       const { default: makeWASocket, useMultiFileAuthState, DisconnectReason } = await import(
         '@whiskeysockets/baileys'
